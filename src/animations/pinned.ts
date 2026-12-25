@@ -22,7 +22,9 @@ export interface PinnedStoryOptions {
  */
 export function pinnedStory(opts: PinnedStoryOptions) {
   const { section, stage, steps, dots } = opts;
-  const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+  const vw = window.innerWidth;
+  // Shorter pin on tablet, longer on desktop (brief §14: reduce pinned durations).
+  const pinDistance = vw < 768 ? 1500 : vw < 1200 ? 1900 : 2600;
   const n = steps.length;
 
   const tl = gsap.timeline({
@@ -30,7 +32,7 @@ export function pinnedStory(opts: PinnedStoryOptions) {
     scrollTrigger: {
       trigger: section,
       start: 'top top',
-      end: () => `+=${isDesktop ? 2600 : 1500}`,
+      end: () => `+=${pinDistance}`,
       scrub: 1,
       pin: true,
       anticipatePin: 1,

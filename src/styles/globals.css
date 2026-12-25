@@ -322,6 +322,11 @@ html.lenis, html.lenis body {
   .word-w, .letter-w, .line-w {
     transform: none;
   }
+  .works-track {
+    flex-direction: column;
+    width: 100%;
+    padding-inline: 1.5rem;
+  }
   .word-mask, .letter-mask, .line-mask {
     overflow: visible;
     padding: 0;
