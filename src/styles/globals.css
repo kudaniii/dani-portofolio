@@ -1,0 +1,347 @@
+@import 'tailwindcss';
+
+/* ============================================================
+   DANIII — BEYOND THE INTERFACE · DESIGN TOKENS
+   ============================================================ */
+@theme {
+  --color-void: #08070d;
+  --color-abyss: #111019;
+  --color-surface: #191624;
+  --color-violet: #8b5cf6;
+  --color-orchid: #a78bfa;
+  --color-lavender: #c4b5fd;
+  --color-fog: #f5f3fa;
+  --color-mist: #92909d;
+  --color-line: rgb(255 255 255 / 0.1);
+
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+@layer base {
+  html {
+    background-color: var(--color-void);
+    scrollbar-color: rgb(139 92 246 / 0.4) var(--color-void);
+  }
+  body {
+    @apply bg-void font-body text-fog antialiased;
+    overflow-x: clip;
+    min-height: 100dvh;
+  }
+  h1, h2, h3, h4, h5 {
+    @apply font-display;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: rgb(139 92 246 / 0.45);
+    color: var(--color-fog);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-violet);
+    outline-offset: 3px;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-void);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(139 92 246 / 0.3);
+    border-radius: 999px;
+    border: 2px solid var(--color-void);
+  }
+}
+
+/* Lenis recommended styles */
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ============================================================
+   COMPONENTS / EFFECTS
+   ============================================================ */
+@layer components {
+  /* Film grain overlay */
+  .noise {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  /* Masked text reveal primitives.
+     NOTE: inner spans must NOT carry a CSS transform here — GSAP reads an
+     existing transform (e.g. translateY(115%)) as px offsets and merges it
+     into every render, parking the words below the mask. The hidden "from"
+     state is applied by the tweens' immediateRender instead. */
+  .word-mask, .letter-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .line-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .word-w, .letter-w {
+    display: inline-block;
+    will-change: transform;
+  }
+  .line-w {
+    display: block;
+    will-change: transform;
+  }
+
+  /* Editorial outline text */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.06);
+  }
+
+  /* Hero atmospheric layers */
+  .hero-glow {
+    background:
+      radial-gradient(46rem 46rem at 50% -14%, rgb(139 92 246 / 0.16), transparent 62%),
+      radial-gradient(30rem 30rem at 84% 106%, rgb(139 92 246 / 0.1), transparent 58%),
+      radial-gradient(24rem 24rem at 6% 102%, rgb(196 181 253 / 0.07), transparent 60%);
+  }
+  .hero-orb {
+    border-radius: 9999px;
+    background: radial-gradient(circle at 36% 36%, rgb(167 139 250 / 0.2), rgb(139 92 246 / 0.07) 46%, transparent 70%);
+    filter: blur(28px);
+  }
+  .hero-grid-dots {
+    background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.4px);
+    background-size: 28px 28px;
+  }
+  .hero-ring-edge {
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .hero-ring-arc {
+    border: 1px dashed rgb(255 255 255 / 0.05);
+  }
+  .ring-satellite {
+    position: absolute;
+    top: -2.5px;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: var(--color-lavender);
+    box-shadow: 0 0 12px 2px rgb(139 92 246 / 0.7);
+  }
+
+  @keyframes drift {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(26px, -20px, 0) scale(1.06); }
+  }
+  .animate-drift {
+    animation: drift 14s ease-in-out infinite;
+  }
+  @keyframes spin-slow {
+    to { transform: rotate(360deg); }
+  }
+  .animate-spin-slow {
+    animation: spin-slow 52s linear infinite;
+  }
+
+  /* About — pinned storytelling */
+  .story-stage {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+  }
+  .story-p {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .story-inner {
+    display: block;
+    width: 100%;
+    max-width: 60rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+    text-align: left;
+  }
+  @media (min-width: 768px) {
+    .story-inner {
+      padding-inline: 4rem;
+    }
+  }
+  .dot-idx {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.18);
+    transition:
+      background-color 0.4s var(--ease-cinematic),
+      transform 0.4s var(--ease-cinematic),
+      box-shadow 0.4s var(--ease-cinematic);
+  }
+  .dot-idx.is-on {
+    background: var(--color-lavender);
+    box-shadow: 0 0 14px 2px rgb(139 92 246 / 0.6);
+    transform: scale(1.4);
+  }
+
+  /* Custom cursor */
+  .cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 200;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 9999px;
+    background: var(--color-fog);
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+  .cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 199;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border-radius: 9999px;
+    border: 1px solid rgb(196 181 253 / 0.55);
+    pointer-events: none;
+    transition:
+      width 0.35s var(--ease-cinematic),
+      height 0.35s var(--ease-cinematic),
+      margin 0.35s var(--ease-cinematic),
+      border-color 0.35s var(--ease-cinematic),
+      background-color 0.35s var(--ease-cinematic);
+  }
+  .cursor-ring.is-hover {
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-color: rgb(139 92 246 / 0.9);
+    background: rgb(139 92 246 / 0.06);
+  }
+  @media (pointer: fine) {
+    .has-custom-cursor, .has-custom-cursor * {
+      cursor: none !important;
+    }
+  }
+  @media (pointer: coarse) {
+    .cursor-dot, .cursor-ring {
+      display: none;
+    }
+  }
+
+  .magnetic {
+    will-change: transform;
+  }
+
+  /* Navigation */
+  .nav-link {
+    position: relative;
+  }
+  .nav-link .nav-ind {
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    width: 14px;
+    height: 1.5px;
+    background: var(--color-lavender);
+    transform: translateX(-50%) scaleX(0);
+    transform-origin: center;
+    transition: transform 0.35s var(--ease-cinematic);
+  }
+  .nav-link:hover .nav-ind,
+  .nav-link.is-active .nav-ind {
+    transform: translateX(-50%) scaleX(1);
+  }
+  .nav-link.is-active {
+    color: var(--color-lavender);
+  }
+
+  /* Scroll cue */
+  .scrollcue-line {
+    position: relative;
+    width: 1px;
+    height: 64px;
+    background: rgb(255 255 255 / 0.12);
+    overflow: hidden;
+  }
+  .scrollcue-line::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    left: 0;
+    width: 100%;
+    height: 40%;
+    background: linear-gradient(180deg, transparent, var(--color-violet));
+    animation: scrollcue 2.2s var(--ease-cinematic) infinite;
+  }
+  @keyframes scrollcue {
+    0% { top: -40%; }
+    100% { top: 110%; }
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION — static, accessible fallback
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .word-w, .letter-w, .line-w {
+    transform: none;
+  }
+  .word-mask, .letter-mask, .line-mask {
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+  }
+  .story-stage {
+    min-height: 0;
+    display: block;
+    padding-block: clamp(6rem, 16vh, 10rem) 5rem;
+  }
+  .story-p {
+    position: relative;
+    display: block;
+    padding-block: 2.5rem;
+  }
+  .dot-wrap {
+    display: none;
+  }
+  .scrollcue-line::after {
+    animation: none;
+    display: none;
+  }
+}
